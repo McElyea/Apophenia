@@ -2,7 +2,7 @@
 
 Apophenia is a local-first Chrome extension plus FastAPI BFF that observes non-administrative browsing, stores bounded derived summaries through Orket's generic extension runtime, nudges on high-significance observations, and produces one evidence-backed daily SVG when the observations support it.
 
-Authoritative planning and contract documents live in `C:\Source\Orket\docs\projects\future\apophenia`.
+The authoritative Orket-side contract lives in `C:\Source\Orket\docs\specs\APOPHENIA_EXTERNAL_EXTENSION_CONTRACT.md`. Completed planning history lives in `C:\Source\Orket\docs\projects\archive\apophenia\2026-05-09-CLOSEOUT`.
 
 ## Components
 
