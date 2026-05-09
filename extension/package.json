@@ -2,6 +2,7 @@
   "name": "apophenia-extension",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "scripts": {
     "bundle": "node scripts/bundle.js",
     "check": "node --check background.js && node --check newtab.js && node --check content.js && node --check scripts/bundle.js"

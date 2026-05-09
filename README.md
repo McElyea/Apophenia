@@ -29,3 +29,7 @@ Live browser and live Orket/LLM validation:
 python scripts/live_smoke.py --orket-root C:\Source\Orket
 python scripts/browser_probe.py
 ```
+
+## License
+
+MIT
