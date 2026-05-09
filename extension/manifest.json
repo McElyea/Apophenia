@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Apophenia",
+  "version": "0.1.0",
+  "description": "Local-first Apophenia extension shell.",
+  "permissions": ["alarms", "storage"],
+  "host_permissions": ["http://127.0.0.1:8090/*", "http://[::1]:8090/*"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["vendor/readability.js", "content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "content_security_policy": {
+    "extension_pages": "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src http://127.0.0.1:8090 http://[::1]:8090"
+  }
+}

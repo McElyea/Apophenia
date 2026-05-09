@@ -1,0 +1,7 @@
+include README.md
+include INSTALL.md
+include CONTRACT.md
+include config.toml.example
+recursive-include extension *.js *.json *.html *.css
+recursive-include scripts *.py
+recursive-include tests *.py

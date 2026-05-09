@@ -1,0 +1,40 @@
+[output]
+# Daily SVG and evidence output directory.
+diagram_dir = "C:/source/DailyDiagram"
+
+[orket]
+# Generic Orket extension runtime base URL. Loopback only unless local_first_override.enabled is true.
+base_url = "http://127.0.0.1:8082"
+extension_id = "orket.apophenia"
+api_key = ""
+
+[bff]
+# The BFF refuses to bind to non-loopback hosts.
+host = "127.0.0.1"
+port = 8090
+allowed_extension_origin = "chrome-extension://YOUR_EXTENSION_ID"
+
+[filter]
+# Domains skipped before any LLM call.
+domain_blocklist = ["mychart.com", "paylocity.com"]
+
+[schedule]
+# Daily diagram generation policy. Rollover runs at next browser open if fixed time is missed.
+min_browse_hours = 6
+fixed_local_time = "23:00"
+rollover_behavior = "next_open"
+
+[nudge]
+# BFF-owned nudge decision parameters.
+enabled = true
+min_interval_seconds = 300
+significance_threshold = 0.6
+
+[memory]
+# Product retention and extension-side daily cap.
+retention_days = 7
+max_observations_per_day = 50
+
+[local_first_override]
+# Keep false for normal local-first use.
+enabled = false
