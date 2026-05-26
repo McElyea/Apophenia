@@ -2,8 +2,9 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
+from hashlib import sha256
 from typing import Any
-from urllib.parse import urlparse
+from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 from uuid import uuid4
 
 import httpx
@@ -22,6 +23,8 @@ class ApopheniaApiClient:
 
     async def observe(self, request: ObserveRequest) -> ObserveResponse:
         domain = _domain_from_url(request.url)
+        page_key = _page_key(request.url)
+        content_hash = _content_hash(request.text)
         if _is_blocklisted(domain, self.config.filter.domain_blocklist):
             return ObserveResponse(stored=False, reason="blocklisted", nudge=False)
         try:
@@ -43,6 +46,9 @@ class ApopheniaApiClient:
             value=trunc(summary, MAX_SUMMARY),
             metadata={
                 "domain": trunc(domain, MAX_DOMAIN),
+                "page_key": page_key,
+                "content_hash": content_hash,
+                "title": request.title,
                 "register": register,
                 "timestamp_utc": str(request.timestamp_utc or ""),
                 "dwell_weight": float(request.dwell_weight),
@@ -62,13 +68,19 @@ class ApopheniaApiClient:
             "evidence_path": result.evidence_path,
         }
 
+    async def models(self, *, provider: str = "ollama") -> dict[str, Any]:
+        payload = await self.runtime.models(provider=provider)
+        payload.pop("extension_id", None)
+        return payload
+
     async def _classify(self, request: ObserveRequest) -> dict[str, Any]:
         result = await self.runtime.llm_generate(
             system_prompt=(
                 "Classify browsing content for Apophenia. Return strict JSON with keys "
                 "classification, summary, significance, and register. classification must be "
                 "interesting or administrative. The summary must be LLM-derived and must not "
-                "copy raw page text verbatim."
+                "copy raw page text verbatim. Make summary a concrete 10-18 word observation, "
+                "and avoid filler openings like 'the content discusses'."
             ),
             user_message=json.dumps(
                 {
@@ -81,6 +93,8 @@ class ApopheniaApiClient:
             ),
             max_tokens=512,
             temperature=0.0,
+            provider=self.config.llm.provider,
+            model=self.config.llm.model,
         )
         payload = _parse_classifier_payload(str(result.get("text") or ""))
         classification = str(payload.get("classification") or "").strip().lower()
@@ -108,6 +122,39 @@ def _parse_classifier_payload(text: str) -> dict[str, Any]:
 def _domain_from_url(url: str) -> str:
     host = str(urlparse(url).hostname or "").strip().lower()
     return host.removeprefix("www.")
+
+
+def _page_key(url: str) -> str:
+    parsed = urlparse(url)
+    scheme = (parsed.scheme or "https").lower()
+    host = (parsed.hostname or "").lower().removeprefix("www.")
+    port = f":{parsed.port}" if parsed.port else ""
+    path = parsed.path or "/"
+    if path != "/":
+        path = path.rstrip("/")
+    allowed_query = [
+        (key, value)
+        for key, value in parse_qsl(parsed.query, keep_blank_values=True)
+        if key.lower() not in _TRACKING_QUERY_KEYS and not key.lower().startswith("utm_")
+    ]
+    query = urlencode(sorted(allowed_query))
+    return urlunparse((scheme, f"{host}{port}", path, "", query, ""))
+
+
+def _content_hash(text: str) -> str:
+    normalized = " ".join(text.split())
+    return sha256(normalized.encode("utf-8")).hexdigest()[:16]
+
+
+_TRACKING_QUERY_KEYS = {
+    "fbclid",
+    "gclid",
+    "mc_cid",
+    "mc_eid",
+    "igshid",
+    "ref",
+    "ref_src",
+}
 
 
 def _is_blocklisted(domain: str, blocklist: tuple[str, ...]) -> bool:

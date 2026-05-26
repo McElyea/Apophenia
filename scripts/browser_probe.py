@@ -56,18 +56,27 @@ def newtab_html(extension_uri: str) -> str:
 <script>
 window.chrome = {{ runtime: {{ lastError: null, sendMessage(message, callback) {{
   if (message.type === "APOPHENIA_STATUS") callback({{ ok: true }});
-  if (message.type === "APOPHENIA_TODAY_DIAGRAM") callback({{ ok: true, payload: {{ svg:
-    '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">' +
-    '<script>alert(1)</' + 'script><a xlink:href="javascript:alert(2)" onclick="alert(3)">x</a><text>safe</text></svg>'
-  }} }});
+  if (message.type === "APOPHENIA_TODAY_DIAGRAM") {{
+    const svg = '<ns0:svg xmlns:ns0="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">' +
+      '<ns0:script>alert(1)</' + 'ns0:script><ns0:a xlink:href="javascript:alert(2)" onclick="alert(3)">x</ns0:a>' +
+      '<ns0:text>safe</ns0:text></ns0:svg>';
+    callback({{ ok: true, payload: {{ svg }} }});
+  }}
+  if (message.type === "APOPHENIA_GENERATE_DIAGRAM") {{
+    return;
+  }}
 }} }} }};
 </script>
 <script src="{extension_uri}/newtab.js"></script>
 <script>
 setTimeout(() => {{
-  const html = document.getElementById("diagram").innerHTML;
+  const diagram = document.getElementById("diagram");
+  const rendered = diagram.firstElementChild;
+  const html = diagram.innerHTML;
   const ok = html.includes("safe") && !html.toLowerCase().includes("script") &&
-    !html.includes("javascript:") && !html.includes("onclick");
+    !html.includes("javascript:") && !html.includes("onclick") &&
+    !html.includes("ns0:") &&
+    rendered && rendered.localName === "svg" && rendered.namespaceURI === "http://www.w3.org/2000/svg";
   document.body.setAttribute("data-newtab-sanitizer", ok ? "pass" : "fail");
 }}, 200);
 </script>

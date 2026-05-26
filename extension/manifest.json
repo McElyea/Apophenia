@@ -5,6 +5,9 @@
   "description": "Local-first Apophenia extension shell.",
   "permissions": ["alarms", "storage"],
   "host_permissions": ["http://127.0.0.1:8090/*", "http://[::1]:8090/*"],
+  "action": {
+    "default_title": "Open Apophenia"
+  },
   "background": {
     "service_worker": "background.js",
     "type": "module"
@@ -16,9 +19,6 @@
       "run_at": "document_idle"
     }
   ],
-  "chrome_url_overrides": {
-    "newtab": "newtab.html"
-  },
   "content_security_policy": {
     "extension_pages": "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src http://127.0.0.1:8090 http://[::1]:8090"
   }

@@ -35,6 +35,13 @@ significance_threshold = 0.6
 retention_days = 7
 max_observations_per_day = 50
 
+[llm]
+# Optional provider/model override for Apophenia classification and daily diagram generation.
+# Leave blank to use Orket's default model resolution.
+# Providers: ollama, lmstudio, openai_compat.
+provider = ""
+model = ""
+
 [local_first_override]
 # Keep false for normal local-first use.
 enabled = false

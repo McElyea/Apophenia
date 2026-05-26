@@ -57,6 +57,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--orket-port", type=int, default=18082)
     parser.add_argument("--bff-port", type=int, default=18090)
     parser.add_argument("--api-key", default="apophenia-live-key")
+    parser.add_argument("--provider", default="", help="Optional LLM provider override: ollama, lmstudio, or openai_compat.")
+    parser.add_argument("--model", default="", help="Optional LLM model override.")
     return parser
 
 
@@ -88,7 +90,19 @@ def wait_json(client: httpx.Client, url: str, *, headers: dict[str, str] | None 
     raise RuntimeError(f"timed out waiting for {url}: {last_error}")
 
 
-def write_config(path: Path, *, diagram_dir: Path, extension_id: str, api_key: str, orket_port: int, bff_port: int) -> None:
+def write_config(
+    path: Path,
+    *,
+    diagram_dir: Path,
+    extension_id: str,
+    api_key: str,
+    orket_port: int,
+    bff_port: int,
+    provider: str,
+    model: str,
+) -> None:
+    provider_value = json.dumps(str(provider or ""))
+    model_value = json.dumps(str(model or ""))
     path.write_text(
         f"""
 [output]
@@ -116,6 +130,10 @@ significance_threshold = 0.6
 retention_days = 7
 max_observations_per_day = 50
 
+[llm]
+provider = {provider_value}
+model = {model_value}
+
 [local_first_override]
 enabled = false
 """.strip(),
@@ -141,6 +159,8 @@ def run_smoke(args: argparse.Namespace) -> dict[str, Any]:
             api_key=args.api_key,
             orket_port=args.orket_port,
             bff_port=args.bff_port,
+            provider=str(args.provider or ""),
+            model=str(args.model or ""),
         )
         return run_process_smoke(args, root, orket_root, config_path, config_dir, tmp, extension_id)
 
@@ -216,6 +236,8 @@ def exercise_bff(
     evidence = json.loads(evidence_path.read_text(encoding="utf-8")) if evidence_path.exists() else {}
     return {
         "runtime_model_available": bool(runtime_status.get("model_available")),
+        "configured_provider": str(args.provider or ""),
+        "configured_model": str(args.model or ""),
         "observe_reasons": [item.get("reason") for item in observe_results],
         "observe_stored_count": sum(1 for item in observe_results if item.get("stored") is True),
         "memory_records": len(memory.get("records") or []),

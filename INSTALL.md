@@ -12,6 +12,16 @@ apophenia-bff --config config.toml
 
 Set `bff.allowed_extension_origin` after Chrome assigns the unpacked extension ID.
 
+Optional model pinning:
+
+```toml
+[llm]
+provider = "ollama"
+model = "qwen2.5-coder:7b"
+```
+
+Use `provider = "lmstudio"` with the exact loaded LM Studio model id, or leave both values blank to let Orket choose.
+
 ## Extension
 
 ```powershell
@@ -21,6 +31,7 @@ npm run bundle
 ```
 
 Then open `chrome://extensions`, enable Developer mode, choose "Load unpacked", and select `C:\Source\Orket-Extensions\Apophenia\extension`.
+Click the Apophenia toolbar icon to open the daily diagram viewer in its own extension tab.
 
 ## Runtime Requirements
 
@@ -34,6 +45,7 @@ Then open `chrome://extensions`, enable Developer mode, choose "Load unpacked", 
 ```powershell
 python -m pytest -q -p no:cacheprovider
 python scripts/live_smoke.py --orket-root C:\Source\Orket
+python scripts/live_smoke.py --orket-root C:\Source\Orket --provider ollama --model qwen2.5-coder:7b
 python scripts/browser_probe.py
 python -m build --sdist --wheel
 ```

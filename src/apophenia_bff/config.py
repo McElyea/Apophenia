@@ -3,12 +3,13 @@ from __future__ import annotations
 import os
 import tomllib
 from collections.abc import Mapping
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
 LOOPBACK_HOSTS = {"127.0.0.1", "::1"}
+LLM_PROVIDERS = {"", "ollama", "lmstudio", "openai_compat"}
 
 
 class ConfigError(ValueError):
@@ -60,6 +61,12 @@ class MemoryConfig:
 
 
 @dataclass(frozen=True, slots=True)
+class LlmConfig:
+    provider: str = ""
+    model: str = ""
+
+
+@dataclass(frozen=True, slots=True)
 class LocalFirstOverrideConfig:
     enabled: bool
 
@@ -75,6 +82,7 @@ class ApopheniaConfig:
     memory: MemoryConfig
     local_first_override: LocalFirstOverrideConfig
     config_dir: Path
+    llm: LlmConfig = field(default_factory=LlmConfig)
 
 
 def load_config(path: str | Path | None = None, *, environ: Mapping[str, str] | None = None) -> ApopheniaConfig:
@@ -139,6 +147,10 @@ def load_config(path: str | Path | None = None, *, environ: Mapping[str, str] | 
                 field="memory.max_observations_per_day",
             ),
         ),
+        llm=LlmConfig(
+            provider=_text(_section(payload, "llm").get("provider"), ""),
+            model=_text(_section(payload, "llm").get("model"), ""),
+        ),
         local_first_override=LocalFirstOverrideConfig(
             enabled=_bool(_section(payload, "local_first_override").get("enabled"), False),
         ),
@@ -169,6 +181,9 @@ def validate_config(config: ApopheniaConfig) -> None:
             raise ConfigError("orket.base_url host must be 127.0.0.1 or ::1 when local_first_override is disabled.")
     if not str(config.orket.extension_id or "").strip():
         raise ConfigError("orket.extension_id must be non-empty.")
+    provider = str(config.llm.provider or "").strip().lower()
+    if provider not in LLM_PROVIDERS:
+        raise ConfigError("llm.provider must be empty, ollama, lmstudio, or openai_compat.")
 
 
 def _section(payload: Mapping[str, Any], name: str) -> Mapping[str, Any]:

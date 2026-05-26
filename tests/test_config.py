@@ -41,7 +41,45 @@ def test_load_config_accepts_loopback_defaults(tmp_path: Path) -> None:
     assert config.bff.host == "127.0.0.1"
     assert config.bff.port == 8090
     assert config.orket.base_url == "http://127.0.0.1:8082"
+    assert config.llm.provider == ""
+    assert config.llm.model == ""
     assert config.config_dir == tmp_path / "config_dir"
+
+
+@pytest.mark.unit
+def test_load_config_accepts_llm_provider_and_model(tmp_path: Path) -> None:
+    config_path = tmp_path / "config.toml"
+    _write_config(
+        config_path,
+        extra="""
+
+[llm]
+provider = "lmstudio"
+model = "qwen3-14b"
+""",
+    )
+
+    config = load_config(config_path, environ={"APOPHENIA_CONFIG_DIR": str(tmp_path / "config_dir")})
+
+    assert config.llm.provider == "lmstudio"
+    assert config.llm.model == "qwen3-14b"
+
+
+@pytest.mark.unit
+def test_load_config_rejects_unknown_llm_provider(tmp_path: Path) -> None:
+    config_path = tmp_path / "config.toml"
+    _write_config(
+        config_path,
+        extra="""
+
+[llm]
+provider = "remote-cloud"
+model = "demo"
+""",
+    )
+
+    with pytest.raises(ConfigError, match="llm.provider"):
+        load_config(config_path, environ={"APOPHENIA_CONFIG_DIR": str(tmp_path / "config_dir")})
 
 
 @pytest.mark.unit

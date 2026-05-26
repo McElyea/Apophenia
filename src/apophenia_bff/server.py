@@ -12,6 +12,7 @@ from fastapi.responses import FileResponse, JSONResponse
 
 from .api_client import ApopheniaApiClient
 from .config import ApopheniaConfig, load_config
+from .daily_diagram import upgrade_legacy_diagram_svg
 from .host_runtime_client import HostRuntimeClient
 from .models import ObserveRequest, ObserveResponse
 from .runtime import PreparedRuntime
@@ -61,6 +62,7 @@ def create_app(
     _register_config_routes(app, state)
     _register_observe_routes(app, state)
     _register_diagram_routes(app, state)
+    _register_model_routes(app, state)
     _register_status_route(app, state)
     return app
 
@@ -95,6 +97,10 @@ def _register_config_routes(app: FastAPI, state: AppState) -> None:
                 "retention_days": state.config.memory.retention_days,
                 "max_observations_per_day": state.config.memory.max_observations_per_day,
             },
+            "llm": {
+                "provider": state.config.llm.provider,
+                "model": state.config.llm.model,
+            },
         }
 
 
@@ -115,7 +121,16 @@ def _register_diagram_routes(app: FastAPI, state: AppState) -> None:
         path = state.config.output.diagram_dir / f"{datetime.now().date().isoformat()}.svg"
         if not await asyncio.to_thread(path.exists):
             raise HTTPException(status_code=404, detail={"ok": False, "error": "diagram_not_found"})
+        await asyncio.to_thread(upgrade_legacy_diagram_svg, state.config.output.diagram_dir, path.stem)
+        if not await asyncio.to_thread(path.exists):
+            raise HTTPException(status_code=404, detail={"ok": False, "error": "diagram_not_found"})
         return FileResponse(path, media_type="image/svg+xml")
+
+
+def _register_model_routes(app: FastAPI, state: AppState) -> None:
+    @app.get("/models")
+    async def models(provider: str = "ollama") -> dict[str, Any]:
+        return await state.api_client.models(provider=provider)
 
 
 def _register_status_route(app: FastAPI, state: AppState) -> None:

@@ -14,7 +14,8 @@ def test_extension_manifest_phase0_contract() -> None:
     assert manifest["manifest_version"] == 3
     assert manifest["background"]["service_worker"] == "background.js"
     assert manifest["content_scripts"][0]["js"] == ["vendor/readability.js", "content.js"]
-    assert manifest["chrome_url_overrides"]["newtab"] == "newtab.html"
+    assert "chrome_url_overrides" not in manifest
+    assert manifest["action"]["default_title"] == "Open Apophenia"
     assert manifest["content_security_policy"]["extension_pages"] == (
         "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; "
         "connect-src http://127.0.0.1:8090 http://[::1]:8090"
@@ -37,6 +38,9 @@ def test_extension_alarm_hooks_are_wired() -> None:
 
     assert 'const DAILY_JOB_ALARM = "apophenia.daily_job"' in background
     assert 'const RETENTION_PURGE_ALARM = "apophenia.retention_purge"' in background
+    assert "chrome.action.onClicked.addListener" in background
+    assert 'chrome.runtime.getURL("newtab.html")' in background
+    assert '"APOPHENIA_GENERATE_DIAGRAM"' in background
     assert "chrome.alarms.onAlarm.addListener" in background
     assert 'alarm.name === DAILY_JOB_ALARM' in background
     assert 'alarm.name === RETENTION_PURGE_ALARM' in background

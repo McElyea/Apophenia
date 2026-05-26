@@ -4,5 +4,6 @@ include INSTALL.md
 include CONTRACT.md
 include config.toml.example
 recursive-include extension *.js *.json *.html *.css
+prune extension/node_modules
 recursive-include scripts *.py
 recursive-include tests *.py

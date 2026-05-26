@@ -7,7 +7,7 @@ The authoritative Orket-side contract lives in `C:\Source\Orket\docs\specs\APOPH
 ## Components
 
 - `src/apophenia_bff`: FastAPI BFF, Orket runtime client, observation classifier flow, memory writes, daily diagram generation, SVG sanitizer.
-- `extension`: MV3 Chrome extension shell, Readability extraction bundle, background worker, content observer, new-tab diagram viewer.
+- `extension`: MV3 Chrome extension shell, Readability extraction bundle, background worker, content observer, toolbar-opened diagram viewer.
 - `tests`: unit and integration tests for the BFF and extension package contracts.
 
 ## Verification
@@ -27,8 +27,13 @@ Live browser and live Orket/LLM validation:
 
 ```powershell
 python scripts/live_smoke.py --orket-root C:\Source\Orket
+python scripts/live_smoke.py --orket-root C:\Source\Orket --provider ollama --model qwen2.5-coder:7b
 python scripts/browser_probe.py
 ```
+
+## Model Selection
+
+Apophenia uses Orket's generic extension runtime model catalog and generation endpoint. To pin a local model, set `[llm].provider` and `[llm].model` in `config.toml`. Supported providers are `ollama`, `lmstudio`, and `openai_compat`; blank values use Orket's default resolution.
 
 ## License
 

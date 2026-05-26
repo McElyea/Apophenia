@@ -14,7 +14,8 @@ body {
 }
 
 main {
-  width: min(92vw, 720px);
+  width: min(94vw, 920px);
+  padding: 28px 0;
 }
 
 header {
@@ -42,11 +43,22 @@ header {
 
 #diagram {
   min-height: 180px;
+  overflow: hidden;
+}
+
+#diagram.empty {
+  display: grid;
+  min-height: 180px;
+  place-items: center;
+  border: 1px solid #2d3035;
+  color: #b9c0c8;
+  font-size: 14px;
 }
 
 #diagram svg {
   display: block;
   width: 100%;
   height: auto;
+  max-height: calc(100vh - 110px);
   border: 1px solid #2d3035;
 }

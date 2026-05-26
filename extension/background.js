@@ -178,12 +178,20 @@ async function status() {
   });
 }
 
+function openApopheniaTab() {
+  return chrome.tabs.create({ url: chrome.runtime.getURL("newtab.html") });
+}
+
 chrome.runtime.onInstalled.addListener(() => {
   bootstrap().catch(error => console.error("apophenia bootstrap failed", error));
 });
 
 chrome.runtime.onStartup.addListener(() => {
   bootstrap().catch(error => console.error("apophenia bootstrap failed", error));
+});
+
+chrome.action.onClicked.addListener(() => {
+  openApopheniaTab().catch(error => console.error("apophenia tab open failed", error));
 });
 
 chrome.alarms.onAlarm.addListener(alarm => {
@@ -195,7 +203,7 @@ chrome.alarms.onAlarm.addListener(alarm => {
 });
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-  if (!message || !["APOPHENIA_STATUS", "APOPHENIA_OBSERVATION", "APOPHENIA_TODAY_DIAGRAM"].includes(message.type)) {
+  if (!message || !["APOPHENIA_STATUS", "APOPHENIA_OBSERVATION", "APOPHENIA_TODAY_DIAGRAM", "APOPHENIA_GENERATE_DIAGRAM"].includes(message.type)) {
     return false;
   }
   let action;
@@ -203,6 +211,8 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     action = status();
   } else if (message.type === "APOPHENIA_TODAY_DIAGRAM") {
     action = todayDiagram();
+  } else if (message.type === "APOPHENIA_GENERATE_DIAGRAM") {
+    action = generateDiagram();
   } else {
     action = observe(message.payload || {}, _sender);
   }
